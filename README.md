@@ -9,6 +9,7 @@ domaće zadatke, mini projekte i završni projekat.
 |---|---|
 | `dz1/` | Domaći 1: priprema okruženja, funkcija `prosjecna_cijena` i testovi |
 | `mp1/` | Mini projekat 1: refaktoring obrade rezervacija (SOLID: S i D) |
+| `mp2/` | Mini projekat 2: mini okvir za ML eksperimente (projektni šabloni) |
 | `tests/` | pytest testovi |
 | `data/` | primjer podataka (`rezervacije.csv`) |
 
@@ -24,6 +25,7 @@ ruff check .      # provjera stila i grešaka
 python dz1/prosjecna_cijena.py data/rezervacije.csv
 python -m mp1.main
 python -m mp1.main data/rezervacije.csv sezonska
+python -m mp2.main
 ```
 
 ## Domaći 1: `prosjecna_cijena`
@@ -68,3 +70,8 @@ nije broj, prazno ime gosta. Ako datoteka ne postoji, javlja se `FileNotFoundErr
 ## Mini projekat 1: refaktoring obrade rezervacija
 
 Detaljan opis, dijagram, testovi i rad sa AI alatom su u [mp1/README.md](mp1/README.md).
+
+## Mini projekat 2: mini okvir za ML eksperimente
+
+Factory, Strategy, Observer, Template Method i Decorator na skupu iris. Detalji, dijagram
+klasa, testovi i rad sa AI alatom su u [mp2/README.md](mp2/README.md).

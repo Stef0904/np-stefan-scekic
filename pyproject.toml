@@ -19,3 +19,7 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.mypy]
 exclude = ["mp1/original_skripta\\.py"]
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*"]
+ignore_missing_imports = true
