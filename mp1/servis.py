@@ -1,4 +1,8 @@
-"""Poslovna logika: računanje iznosa. Ne čita datoteke i ne štampa ništa."""
+"""Servis koji spaja izvor, tarifu i izvještavače.
+
+Sve zavisnosti dobija kroz konstruktor (princip D), pa se u testovima
+umjesto prave datoteke ubacuje zamjenski izvor.
+"""
 
 from __future__ import annotations
 
@@ -6,28 +10,32 @@ from collections.abc import Sequence
 
 from mp1.izvjestavaci import Izvjestavac
 from mp1.izvori import IzvorRezervacija
-from mp1.modeli import Izvjestaj, Rezervacija
-
-
-def izracunaj_iznos(rezervacija: Rezervacija) -> float:
-    """Iznos jedne rezervacije = broj noći * cijena noćenja."""
-    if rezervacija.noci <= 0:
-        raise ValueError(f"Broj noći mora biti pozitivan: {rezervacija}")
-    if rezervacija.cijena_noci < 0:
-        raise ValueError(f"Cijena ne smije biti negativna: {rezervacija}")
-    return rezervacija.noci * rezervacija.cijena_noci
+from mp1.modeli import Izvjestaj
+from mp1.obracun import iznos, prosjecna_cijena
+from mp1.tarife import Standardna, Tarifa
 
 
 class ObracunServis:
-    """Spaja izvor i izvještavače. Zavisnosti dobija kroz konstruktor (princip D)."""
-
-    def __init__(self, izvor: IzvorRezervacija, izvjestavaci: Sequence[Izvjestavac]) -> None:
+    def __init__(
+        self,
+        izvor: IzvorRezervacija,
+        izvjestavaci: Sequence[Izvjestavac] = (),
+        tarifa: Tarifa | None = None,
+        prag_skupo: float = 240.0,
+    ) -> None:
         self.izvor = izvor
         self.izvjestavaci = izvjestavaci
+        self.tarifa = tarifa or Standardna()
+        self.prag_skupo = prag_skupo
 
     def napravi_izvjestaj(self) -> Izvjestaj:
-        stavke = [(r.gost, izracunaj_iznos(r)) for r in self.izvor.ucitaj()]
-        return Izvjestaj(stavke)
+        rezervacije = self.izvor.ucitaj()
+        stavke = [(r.gost, iznos(r, self.tarifa)) for r in rezervacije]
+        return Izvjestaj(
+            stavke=stavke,
+            prosjecna_cijena=prosjecna_cijena(rezervacije),
+            skupa_nocenja=[gost for gost, i in stavke if i >= self.prag_skupo],
+        )
 
     def obradi(self) -> Izvjestaj:
         izvjestaj = self.napravi_izvjestaj()

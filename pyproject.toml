@@ -11,6 +11,11 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# originalni skript se čuva neizmijenjen, samo radi poređenja
+extend-exclude = ["mp1/original_skripta.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+exclude = ["mp1/original_skripta\\.py"]

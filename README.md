@@ -22,7 +22,8 @@ pip install -r requirements-dev.txt
 pytest            # pokreće testove
 ruff check .      # provjera stila i grešaka
 python dz1/prosjecna_cijena.py data/rezervacije.csv
-python -m mp1.main data/rezervacije.csv
+python -m mp1.main
+python -m mp1.main data/rezervacije.csv sezonska
 ```
 
 ## Domaći 1: `prosjecna_cijena`
@@ -66,68 +67,4 @@ nije broj, prazno ime gosta. Ako datoteka ne postoji, javlja se `FileNotFoundErr
 
 ## Mini projekat 1: refaktoring obrade rezervacija
 
-Polazni kod je monolitna klasa `UpravljanjeRezervacijama` sa slajda 17 (lekcija 2), sačuvana u
-`mp1/original_obrada.py` radi poređenja. Ona je radila četiri posla odjednom (čitanje datoteke,
-računanje, snimanje izvještaja, „slanje maila“) i direktno zavisila od diska i `print`-a, pa se
-nije mogla testirati bez pravih datoteka.
-
-### Nova struktura
-
-| Datoteka | Odgovornost |
-|---|---|
-| `modeli.py` | `Rezervacija` i `Izvjestaj` (dataclass, samo podaci) |
-| `izvori.py` | `IzvorRezervacija` (Protocol) i `CsvIzvor` |
-| `izvjestavaci.py` | `Izvjestavac` (Protocol), `DatotekaIzvjestavac`, `KonzolniIzvjestavac` |
-| `servis.py` | `izracunaj_iznos` i `ObracunServis` (poslovna logika) |
-| `main.py` | sklapanje konkretnih klasa i pokretanje |
-
-```mermaid
-classDiagram
-    class IzvorRezervacija { <<Protocol>> +ucitaj() list~Rezervacija~ }
-    class Izvjestavac { <<Protocol>> +posalji(Izvjestaj) }
-    class ObracunServis { +napravi_izvjestaj() Izvjestaj +obradi() Izvjestaj }
-    IzvorRezervacija <|.. CsvIzvor
-    Izvjestavac <|.. DatotekaIzvjestavac
-    Izvjestavac <|.. KonzolniIzvjestavac
-    ObracunServis --> IzvorRezervacija
-    ObracunServis --> Izvjestavac
-```
-
-- **S (jedna odgovornost):** svaka klasa ima jedan razlog za promjenu. Promjena formata
-  izvještaja ne dira čitanje CSV-a i obrnuto.
-- **D (inverzija zavisnosti):** `ObracunServis` zavisi od Protocol-a, a konkretne klase dobija
-  kroz konstruktor. Zato testovi ubacuju `LazniIzvor` i `LazniIzvjestavac` umjesto datoteka.
-- Dodavanje pravog e-maila ili baze ne mijenja servis, samo se doda nova klasa (princip O).
-
-### Testovi (`tests/test_mp1.py`)
-
-Devet testova, od kojih četiri koriste zamjenski izvor podataka: iznosi po gostu, ukupan iznos,
-prazan izvor, isti izvještaj za sve izvještavače. Ostali provjeravaju neispravne rezervacije,
-`CsvIzvor` i `DatotekaIzvjestavac` preko privremenih datoteka (`tmp_path`).
-
-### Upotrijebljeni upit (AI asistent: Claude)
-
-> Uloga: iskusni softverski arhitekta.
-> Zadatak: analizirati priloženi Python kod.
-> 1. Navesti narušene SOLID principe, sa brojem linije.
-> 2. Objasniti praktičnu posljedicu svakog narušavanja.
-> 3. Predložiti refaktoring uz kratak primjer.
-> 4. Predložiti tri testa koja potvrđuju da se ponašanje nije promijenilo.
-> Ograničenje: ne uvoditi apstrakcije koje problem ne zahtijeva.
-> [kod klase UpravljanjeRezervacijama]
-
-### Ispravke generisanog prijedloga
-
-1. **Previše apstrakcija.** Predlog je išao ka posebnim interfejsima za računanje i fabrici
-   servisa. Računanje je ostalo obična funkcija `izracunaj_iznos`, jer nema više varijanti.
-2. **ABC umjesto Protocol.** Zadatak traži `Protocol`; tako zamjenske klase u testovima ne
-   moraju da nasljeđuju ništa.
-3. **Format bez zaglavlja.** Original čita CSV bez zaglavlja i po indeksima (`r[1]`, `r[2]`).
-   Prešao sam na `csv.DictReader` sa kolonama `gost,noci,cijena_noci`, isto kao u Domaćem 1.
-   Ovo je svjesna promjena ulaznog formata.
-4. **Datoteke se ne zatvaraju.** Original koristi `open(...)` bez `with`; novi kod koristi
-   `Path.open` i `write_text` sa `encoding="utf-8"`.
-5. **Neprovjereni podaci.** Dodate su greške za nula/negativne noći i negativnu cijenu, sa
-   brojem linije u poruci.
-6. **„Slanje maila“ je samo `print`.** Ostavljeno je kao `KonzolniIzvjestavac`, uz napomenu da
-   bi pravi e-mail bio nova klasa sa istom metodom `posalji`.
+Detaljan opis, dijagram, testovi i rad sa AI alatom su u [mp1/README.md](mp1/README.md).
