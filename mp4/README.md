@@ -93,18 +93,27 @@ Veliki skup: **100,000,000** rezervacija obrađeno Daskom za **9.45 s**. NumPy b
 
 ## 7. Zaključak
 
+Mjerenja su rađena na dva računara: na mom laptopu (Windows, 8 jezgara, tabele iznad) i na
+Linux serveru sa 4 jezgra (radi poređenja).
+
 - **Profilisanje se isplatilo:** jedna izmjena koju je pokazao cProfile (tabela van petlje)
-  daje 3,5 do 5 puta brži kod (zavisno od pokretanja), bez novih biblioteka.
-- **NumPy daje daleko najveći dobitak** (u našim mjerenjima 35 do 75 puta na 1 000 000 rezervacija), jer se
-  petlja izvršava u kompajliranom C kodu umjesto u Python-u. Cilj od 5 puta je ispunjen sa
-  velikom rezervom. Numba i multiprocessing nijesu bili potrebni.
-- **Dask nije čarobno brži:** sa jednim radnikom je sporiji od NumPy-a (dodatni trošak
-  planiranja zadataka), sa 2 radnika je isti ili malo brži, a dobitak se vidi tek sa više jezgara.
-  Rast nije linearan, jer dio posla ostaje serijski (zakon Amdahla iz nedjelje 8).
-- **Glavna prednost Daska je memorija:** 100 miliona rezervacija bi u NumPy-u tražilo oko
-  3,2 GB samo za ulazne kolone (plus privremene nizove), dok Dask istovremeno drži samo
-  nekoliko blokova. Za ovakav obračun na jednom računaru NumPy je dovoljan do desetak miliona
-  redova; Dask ima smisla kad podaci ne staju u memoriju ili kad se posao seli na klaster.
+  daje 3,5 do 6,5 puta brži kod, bez novih biblioteka. To je već iznad cilja od 5 puta na
+  laptopu, i to u čistom Python-u.
+- **NumPy daje daleko najveći dobitak:** 35 do 78 puta na 1 000 000 rezervacija, jer se petlja
+  izvršava u kompajliranom C kodu umjesto u Python-u. Cilj od 5 puta je ispunjen sa velikom
+  rezervom, pa Numba i multiprocessing nijesu bili potrebni.
+- **Dask nije automatski brži.** Na laptopu je Dask bio **sporiji** od NumPy-a za svaki broj
+  niti (x0,58 do x0,81), a na Linux serveru sa 4 niti oko 2 puta brži. Razlozi:
+  - NumPy već radi u brzom C kodu, pa Dask nema mnogo posla koji bi ubrzao.
+  - Dask plaća dodatni trošak: pravi graf zadataka, raspoređuje blokove i spaja rezultate.
+  - Ovaj posao je ograničen brzinom memorije, a ne procesorom, pa više niti ne pomaže.
+    Na laptopu se poslije 4 niti vrijeme više ne mijenja.
+  - Dio posla ostaje serijski (zakon Amdahla iz nedjelje 8).
+- **Glavna prednost Daska je memorija, ne brzina:** 100 miliona rezervacija bi u NumPy-u
+  tražilo oko 3,2 GB samo za ulazne kolone (plus privremene nizove), dok je Dask obradio
+  cijeli skup držeći u memoriji samo nekoliko blokova. Za ovakav obračun na jednom računaru
+  NumPy je bolji izbor do desetak miliona redova. Dask ima smisla kad podaci ne staju u
+  memoriju ili kad se posao seli na klaster sa više mašina.
 
 ## 8. Pokretanje
 
