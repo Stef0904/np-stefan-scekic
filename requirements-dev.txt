@@ -1,4 +1,13 @@
-ruff
-pytest
-mypy
-scikit-learn
+# Verzije su fiksirane da bi CI i tvoj računar koristili isto, a pip-audit imao šta da provjeri.
+# aplikacija
+fastapi==0.165.2
+pydantic==2.13.5
+uvicorn==0.54.0
+scikit-learn==1.9.1
+# testovi i provjere
+pytest==9.1.1
+httpx2==2.18.1
+ruff==0.17.6
+mypy==2.3.1
+bandit==1.9.4
+pip-audit==2.10.1

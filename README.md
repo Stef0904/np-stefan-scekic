@@ -1,5 +1,7 @@
 # np-stefan-scekic
 
+![CI](https://github.com/Stef0904/np-stefan-scekic/actions/workflows/ci.yml/badge.svg)
+
 Repozitorijum za predmet **Napredno programiranje**. Isti repozitorijum se koristi za sve
 domaće zadatke, mini projekte i završni projekat.
 
@@ -10,6 +12,7 @@ domaće zadatke, mini projekte i završni projekat.
 | `dz1/` | Domaći 1: priprema okruženja, funkcija `prosjecna_cijena` i testovi |
 | `mp1/` | Mini projekat 1: refaktoring obrade rezervacija (SOLID: S i D) |
 | `mp2/` | Mini projekat 2: mini okvir za ML eksperimente (projektni šabloni) |
+| `mp3/` | Mini projekat 3: testiran i obezbijeđen API (FastAPI, CI, bezbjednost) |
 | `tests/` | pytest testovi |
 | `data/` | primjer podataka (`rezervacije.csv`) |
 
@@ -75,3 +78,8 @@ Detaljan opis, dijagram, testovi i rad sa AI alatom su u [mp1/README.md](mp1/REA
 
 Factory, Strategy, Observer, Template Method i Decorator na skupu iris. Detalji, dijagram
 klasa, testovi i rad sa AI alatom su u [mp2/README.md](mp2/README.md).
+
+## Mini projekat 3: testiran i obezbijeđen API
+
+FastAPI sa dva endpointa, 24 testa, GitHub Actions (ruff, mypy, pytest, bandit, pip-audit) i
+pregled rizika. Detalji su u [mp3/README.md](mp3/README.md).

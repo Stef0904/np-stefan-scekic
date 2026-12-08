@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  provjere:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preuzmi kod
+        uses: actions/checkout@v7
+
+      - name: Postavi Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Instaliraj zavisnosti
+        run: pip install -r requirements-dev.txt
+
+      - name: ruff (stil i česte greške)
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: mypy (tipovi)
+        run: mypy dz1 mp1 mp2 mp3 tests
+
+      - name: pytest (testovi)
+        run: pytest -v
+
+      - name: bandit (bezbjednost koda)
+        run: bandit -r dz1 mp1 mp2 mp3 -x mp1/original_skripta.py
+
+      - name: pip-audit (ranjive zavisnosti)
+        run: pip-audit -r requirements-dev.txt
