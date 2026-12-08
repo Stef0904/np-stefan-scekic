@@ -10,14 +10,17 @@ permissions:
 jobs:
   provjere:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
     steps:
       - name: Preuzmi kod
         uses: actions/checkout@v7
 
-      - name: Postavi Python 3.12
+      - name: Postavi Python ${{ matrix.python-version }}
         uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: requirements-dev.txt
 
@@ -30,13 +33,13 @@ jobs:
           ruff format --check .
 
       - name: mypy (tipovi)
-        run: mypy dz1 mp1 mp2 mp3 tests
+        run: mypy dz1 mp1 mp2 mp3 mp4 tests
 
       - name: pytest (testovi)
         run: pytest -v
 
       - name: bandit (bezbjednost koda)
-        run: bandit -r dz1 mp1 mp2 mp3 -x mp1/original_skripta.py
+        run: bandit -r dz1 mp1 mp2 mp3 mp4 -x mp1/original_skripta.py
 
       - name: pip-audit (ranjive zavisnosti)
         run: pip-audit -r requirements-dev.txt

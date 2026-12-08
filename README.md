@@ -13,6 +13,7 @@ domaće zadatke, mini projekte i završni projekat.
 | `mp1/` | Mini projekat 1: refaktoring obrade rezervacija (SOLID: S i D) |
 | `mp2/` | Mini projekat 2: mini okvir za ML eksperimente (projektni šabloni) |
 | `mp3/` | Mini projekat 3: testiran i obezbijeđen API (FastAPI, CI, bezbjednost) |
+| `mp4/` | Mini projekat 4: optimizacija i skaliranje (cProfile, NumPy, Dask) |
 | `tests/` | pytest testovi |
 | `data/` | primjer podataka (`rezervacije.csv`) |
 
@@ -29,6 +30,7 @@ python dz1/prosjecna_cijena.py data/rezervacije.csv
 python -m mp1.main
 python -m mp1.main data/rezervacije.csv sezonska
 python -m mp2.main
+python -m mp4.benchmark
 ```
 
 ## Domaći 1: `prosjecna_cijena`
@@ -83,3 +85,8 @@ klasa, testovi i rad sa AI alatom su u [mp2/README.md](mp2/README.md).
 
 FastAPI sa dva endpointa, 24 testa, GitHub Actions (ruff, mypy, pytest, bandit, pip-audit) i
 pregled rizika. Detalji su u [mp3/README.md](mp3/README.md).
+
+## Mini projekat 4: optimizacija i skaliranje
+
+Profilisanje obračuna prihoda po mjesecima, ubrzanje NumPy-em (više od 5 puta, isti rezultat) i
+skaliranje Daskom, sa tabelom i grafikom. Detalji su u [mp4/README.md](mp4/README.md).
