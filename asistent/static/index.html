@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="sr-Latn-ME">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistent za građane i strance u Crnoj Gori</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #1d2433; }
+  h1 { font-size: 1.4rem; }
+  form { display: flex; gap: .5rem; }
+  input { flex: 1; padding: .6rem; font-size: 1rem; border: 1px solid #b8c0cc; border-radius: 6px; }
+  button { padding: .6rem 1rem; font-size: 1rem; border: 0; border-radius: 6px; background: #1f5fbf; color: #fff; cursor: pointer; }
+  #odgovor { white-space: pre-wrap; margin-top: 1.2rem; line-height: 1.5; }
+  .izvori { font-size: .9rem; color: #4a5568; }
+  .greska { color: #b42318; }
+</style>
+</head>
+<body>
+<h1>Asistent za građane i strance u Crnoj Gori</h1>
+<p>Pitajte o vizama, boravku, radu stranaca ili ličnoj karti. Odgovori navode zvanični izvor.</p>
+<form id="forma">
+  <input id="pitanje" maxlength="1000" placeholder="npr. Koliko dugo mogu boraviti bez vize?" required>
+  <button>Pitaj</button>
+</form>
+<div id="odgovor"></div>
+<div id="izvori" class="izvori"></div>
+<script>
+const forma = document.getElementById("forma");
+const odgovorEl = document.getElementById("odgovor");
+const izvoriEl = document.getElementById("izvori");
+forma.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  odgovorEl.className = ""; odgovorEl.textContent = "Tražim odgovor..."; izvoriEl.textContent = "";
+  const r = await fetch("/pitanje", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({pitanje: document.getElementById("pitanje").value})});
+  const podaci = await r.json();
+  if (!r.ok) { odgovorEl.className = "greska"; odgovorEl.textContent = podaci.detail || "Greška"; return; }
+  odgovorEl.textContent = podaci.odgovor;  // textContent, ne innerHTML: izlaz modela nije pouzdan
+  izvoriEl.textContent = podaci.izvori.map(i => `[${i.broj}] ${i.naslov}: ${i.url}`).join("\n")
+    + `\n(${podaci.nacin}, ${podaci.trajanje_ms} ms)`;
+  izvoriEl.style.whiteSpace = "pre-wrap";
+});
+</script>
+</body>
+</html>

@@ -33,13 +33,33 @@ jobs:
           ruff format --check .
 
       - name: mypy (tipovi)
-        run: mypy dz1 mp1 mp2 mp3 mp4 tests
+        run: mypy dz1 mp1 mp2 mp3 mp4 asistent tests
 
-      - name: pytest (testovi)
-        run: pytest -v
+      - name: pytest (testovi i pokrivenost asistenta, najmanje 80%)
+        run: pytest -v --cov=asistent --cov-report=term-missing --cov-fail-under=80
 
       - name: bandit (bezbjednost koda)
-        run: bandit -r dz1 mp1 mp2 mp3 mp4 -x mp1/original_skripta.py
+        run: bandit -r dz1 mp1 mp2 mp3 mp4 asistent -x mp1/original_skripta.py
 
       - name: pip-audit (ranjive zavisnosti)
-        run: pip-audit -r requirements-dev.txt
+        run: pip-audit -r requirements-dev.txt -r requirements.txt
+
+  docker:
+    # Provjerava da se Docker image asistenta gradi i da servis odgovara.
+    runs-on: ubuntu-latest
+    needs: provjere
+    steps:
+      - name: Preuzmi kod
+        uses: actions/checkout@v7
+
+      - name: Izgradi image
+        run: docker build -t rag-asistent .
+
+      - name: Pokreni kontejner i provjeri /health i /pitanje
+        run: |
+          docker run -d --name asistent -p 8000:8000 rag-asistent
+          for i in $(seq 1 30); do curl -fs http://localhost:8000/health && break; sleep 1; done
+          curl -fs -X POST http://localhost:8000/pitanje \
+            -H "Content-Type: application/json" \
+            -d '{"pitanje": "Koliko dugo mogu boraviti bez vize?"}'
+          docker rm -f asistent

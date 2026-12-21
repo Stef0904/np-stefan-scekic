@@ -14,6 +14,7 @@ domaće zadatke, mini projekte i završni projekat.
 | `mp2/` | Mini projekat 2: mini okvir za ML eksperimente (projektni šabloni) |
 | `mp3/` | Mini projekat 3: testiran i obezbijeđen API (FastAPI, CI, bezbjednost) |
 | `mp4/` | Mini projekat 4: optimizacija i skaliranje (cProfile, NumPy, Dask) |
+| `asistent/` | **Završni projekat: RAG asistent za građane i strance u Crnoj Gori** ([opis](asistent/README.md)) |
 | `tests/` | pytest testovi |
 | `data/` | primjer podataka (`rezervacije.csv`) |
 
@@ -31,6 +32,8 @@ python -m mp1.main
 python -m mp1.main data/rezervacije.csv sezonska
 python -m mp2.main
 python -m mp4.benchmark
+python -m asistent "Koliko dugo mogu boraviti bez vize?"
+uvicorn asistent.api:app --reload
 ```
 
 ## Domaći 1: `prosjecna_cijena`
