@@ -1,0 +1,7 @@
+# Zavisnosti potrebne SAMO za pokretanje asistenta (koristi ih Dockerfile).
+fastapi==0.165.2
+pydantic==2.13.5
+uvicorn==0.54.0
+scikit-learn==1.9.1
+numpy==2.5.3
+anthropic==2.23.0

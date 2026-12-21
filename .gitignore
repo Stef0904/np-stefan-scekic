@@ -5,3 +5,5 @@ __pycache__/
 .ruff_cache/
 .env
 izvjestaj.txt
+.coverage
+.mypy_cache/
